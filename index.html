@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тапалка Монетка</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            overflow: hidden;
+            user-select: none; /* Запрещает выделение текста при кликах */
+        }
+
+        .score-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-label {
+            font-size: 18px;
+            color: #a0a0b0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .coin-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        /* Эффект нажатия на монетку */
+        .coin-container:active {
+            transform: scale(0.9);
+        }
+
+        /* Сама монетка (нарисована с помощью CSS) */
+        .coin {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #ffdf00, #ffb300, #cc8800);
+            border-radius: 50%;
+            border: 8px solid #e6a800;
+            box-shadow: 
+                inset 0 0 20px rgba(255,255,255,0.5),
+                0 10px 20px rgba(0,0,0,0.5),
+                0 0 40px rgba(255, 215, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            font-weight: bold;
+            color: #b37700;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8), -1px -1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Всплывающий текст +1 */
+        .floating-text {
+            position: absolute;
+            color: #fff;
+            font-size: 32px;
+            font-weight: bold;
+            pointer-events: none; /* Чтобы текст не мешал кликам */
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 0 5px #000;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -150%) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="score-container">
+        <div class="score-label">Ваш баланс</div>
+        <div class="score" id="score">0</div>
+    </div>
+
+    <div class="coin-container" id="coin">
+        <div class="coin">₽</div>
+    </div>
+
+    <script>
+        let score = 0;
+        const scoreElement = document.getElementById('score');
+        const coinElement = document.getElementById('coin');
+
+        // Функция для создания всплывающего текста "+1"
+        function createFloatingText(x, y) {
+            const text = document.createElement('div');
+            text.classList.add('floating-text');
+            text.innerText = '+1';
+            
+            // Позиционируем текст там, где был клик
+            text.style.left = x + 'px';
+            text.style.top = y + 'px';
+            
+            document.body.appendChild(text);
+
+            // Удаляем элемент через 0.8 секунды (после окончания анимации)
+            setTimeout(() => {
+                text.remove();
+            }, 800);
+        }
+
+        // Обработка клика по монетке
+        coinElement.addEventListener('pointerdown', (e) => {
+            // Увеличиваем счет
+            score++;
+            scoreElement.innerText = score;
+
+            // Добавляем вибрацию на телефоне (если поддерживается)
+            if (navigator.vibrate) {
+                navigator.vibrate(30);
+            }
+
+            // Получаем координаты клика относительно окна
+            // (e.clientX и e.clientY работают и для мыши, и для пальца)
+            createFloatingText(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+</html>
