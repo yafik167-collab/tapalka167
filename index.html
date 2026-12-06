@@ -3,82 +3,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тапалка Монетка</title>
+    <title>Тапалка Монетка PRO</title>
+    <!-- Подключаем скрипт Telegram для интеграции -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-color: #1e1e2f;
+            --panel-color: #2a2a40;
+            --gold: #ffd700;
+            --text-color: #ffffff;
+        }
+
         body {
             margin: 0;
             padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            height: 100vh;
-            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            background: linear-gradient(135deg, var(--bg-color), #12121c);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: white;
+            color: var(--text-color);
             overflow: hidden;
-            user-select: none; /* Запрещает выделение текста при кликах */
+            user-select: none;
+            height: 100vh;
         }
 
-        .score-container {
+        /* Верхняя панель со счетом */
+        .header {
+            width: 100%;
+            padding: 20px 0;
             text-align: center;
-            margin-bottom: 30px;
+            background: rgba(0,0,0,0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 10;
         }
 
-        .score-label {
-            font-size: 18px;
-            color: #a0a0b0;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .score {
-            font-size: 48px;
+        .balance {
+            font-size: 42px;
             font-weight: bold;
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            transition: transform 0.1s;
+        }
+
+        .per-second {
+            font-size: 16px;
+            color: #a0a0b0;
+            margin-top: 5px;
+        }
+
+        /* Зона с монетой */
+        .game-area {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
         }
 
         .coin-container {
-            position: relative;
             cursor: pointer;
-            transition: transform 0.1s ease;
+            transition: transform 0.05s ease;
+            position: relative;
         }
 
-        /* Эффект нажатия на монетку */
         .coin-container:active {
             transform: scale(0.9);
         }
 
-        /* Сама монетка (нарисована с помощью CSS) */
+        /* Дизайн монеты (меняется в зависимости от уровня) */
         .coin {
-            width: 200px;
-            height: 200px;
-            background: radial-gradient(circle at 30% 30%, #ffdf00, #ffb300, #cc8800);
+            width: 220px;
+            height: 220px;
             border-radius: 50%;
-            border: 8px solid #e6a800;
-            box-shadow: 
-                inset 0 0 20px rgba(255,255,255,0.5),
-                0 10px 20px rgba(0,0,0,0.5),
-                0 0 40px rgba(255, 215, 0, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 80px;
             font-weight: bold;
-            color: #b37700;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8), -1px -1px 2px rgba(0,0,0,0.3);
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.6), 0 15px 25px rgba(0,0,0,0.5);
+            transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
         }
 
-        /* Всплывающий текст +1 */
+        /* Уровни монет */
+        .coin.bronze {
+            background: radial-gradient(circle at 30% 30%, #cd7f32, #a0522d, #8b4513);
+            border: 8px solid #6b3410;
+            color: #4a2208;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.4);
+        }
+        .coin.silver {
+            background: radial-gradient(circle at 30% 30%, #e0e0e0, #a9a9a9, #808080);
+            border: 8px solid #696969;
+            color: #404040;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        .coin.gold {
+            background: radial-gradient(circle at 30% 30%, #ffdf00, #ffb300, #cc8800);
+            border: 8px solid #e6a800;
+            color: #b37700;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        .coin.diamond {
+            background: radial-gradient(circle at 30% 30%, #b9f2ff, #00bfff, #008b8b);
+            border: 8px solid #008b8b;
+            color: #004d4d;
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.8), 0 0 40px rgba(0, 191, 255, 0.8), 0 15px 25px rgba(0,0,0,0.5);
+        }
+
+        /* Магазин */
+        .shop {
+            width: 90%;
+            max-width: 400px;
+            margin-bottom: 20px;
+            background: var(--panel-color);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .shop-item:last-child {
+            border-bottom: none;
+        }
+
+        .shop-item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: #a0a0b0;
+        }
+
+        .btn-buy {
+            background: #00c853;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-buy:active {
+            background: #00e676;
+            transform: scale(0.95);
+        }
+
+        .btn-buy:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Всплывающий текст */
         .floating-text {
             position: absolute;
             color: #fff;
-            font-size: 32px;
+            font-size: 36px;
             font-weight: bold;
-            pointer-events: none; /* Чтобы текст не мешал кликам */
+            pointer-events: none;
             animation: floatUp 0.8s ease-out forwards;
-            text-shadow: 0 0 5px #000;
+            text-shadow: 0 0 10px #000, 0 0 5px #ffd700;
+            z-index: 100;
         }
 
         @keyframes floatUp {
@@ -89,53 +197,158 @@
 </head>
 <body>
 
-    <div class="score-container">
-        <div class="score-label">Ваш баланс</div>
-        <div class="score" id="score">0</div>
+    <div class="header">
+        <div class="balance" id="balance">0</div>
+        <div class="per-second" id="per-second">+0 в секунду</div>
     </div>
 
-    <div class="coin-container" id="coin">
-        <div class="coin">₽</div>
+    <div class="game-area" id="game-area">
+        <div class="coin-container" id="coin-container">
+            <div class="coin bronze" id="coin">₽</div>
+        </div>
+    </div>
+
+    <div class="shop">
+        <div class="shop-item">
+            <div class="shop-item-info">
+                <span class="item-title">Улучшить клик</span>
+                <span class="item-desc" id="multiplier-desc">+1 за тап (Ур. 1)</span>
+            </div>
+            <button class="btn-buy" id="btn-upgrade-click">Купить</button>
+        </div>
+        <div class="shop-item">
+            <div class="shop-item-info">
+                <span class="item-title">Нанять помощника</span>
+                <span class="item-desc" id="auto-desc">+0 монет/сек</span>
+            </div>
+            <button class="btn-buy" id="btn-upgrade-auto">50</button>
+        </div>
     </div>
 
     <script>
-        let score = 0;
-        const scoreElement = document.getElementById('score');
-        const coinElement = document.getElementById('coin');
+        // --- 1. ПЕРЕМЕННЫЕ И СТОИМОСТЬ ---
+        let score = parseInt(localStorage.getItem('score')) || 0;
+        let clickPower = parseInt(localStorage.getItem('clickPower')) || 1;
+        let autoPower = parseInt(localStorage.getItem('autoPower')) || 0;
+        let clickLevel = parseInt(localStorage.getItem('clickLevel')) || 1;
 
-        // Функция для создания всплывающего текста "+1"
-        function createFloatingText(x, y) {
-            const text = document.createElement('div');
-            text.classList.add('floating-text');
-            text.innerText = '+1';
-            
-            // Позиционируем текст там, где был клик
-            text.style.left = x + 'px';
-            text.style.top = y + 'px';
-            
-            document.body.appendChild(text);
+        // Стоимость улучшений
+        let clickUpgradeCost = Math.floor(100 * Math.pow(1.5, clickLevel - 1));
+        let autoUpgradeCost = autoPower === 0 ? 50 : Math.floor(50 * Math.pow(2, autoPower));
 
-            // Удаляем элемент через 0.8 секунды (после окончания анимации)
-            setTimeout(() => {
-                text.remove();
-            }, 800);
+        // Элементы
+        const balanceEl = document.getElementById('balance');
+        const perSecondEl = document.getElementById('per-second');
+        const coinEl = document.getElementById('coin');
+        const btnUpgradeClick = document.getElementById('btn-upgrade-click');
+        const btnUpgradeAuto = document.getElementById('btn-upgrade-auto');
+        const multiplierDesc = document.getElementById('multiplier-desc');
+        const autoDesc = document.getElementById('auto-desc');
+        const gameArea = document.getElementById('game-area');
+
+        // --- 2. ФУНКЦИИ ОБНОВЛЕНИЯ ИНТЕРФЕЙСА ---
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return Math.floor(num);
         }
 
-        // Обработка клика по монетке
-        coinElement.addEventListener('pointerdown', (e) => {
-            // Увеличиваем счет
-            score++;
-            scoreElement.innerText = score;
-
-            // Добавляем вибрацию на телефоне (если поддерживается)
-            if (navigator.vibrate) {
-                navigator.vibrate(30);
+        function updateUI() {
+            balanceEl.innerText = formatNumber(score);
+            perSecondEl.innerText = `+${formatNumber(autoPower)} в секунду`;
+            
+            // Обновление уровня монеты
+            if (score >= 100000) {
+                coinEl.className = 'coin diamond';
+            } else if (score >= 10000) {
+                coinEl.className = 'coin gold';
+            } else if (score >= 1000) {
+                coinEl.className = 'coin silver';
+            } else {
+                coinEl.className = 'coin bronze';
             }
 
-            // Получаем координаты клика относительно окна
-            // (e.clientX и e.clientY работают и для мыши, и для пальца)
-            createFloatingText(e.clientX, e.clientY);
+            // Обновление кнопки клика
+            multiplierDesc.innerText = `+${clickPower} за тап (Ур. ${clickLevel})`;
+            btnUpgradeClick.innerText = formatNumber(clickUpgradeCost);
+            btnUpgradeClick.disabled = score < clickUpgradeCost;
+
+            // Обновление кнопки автокликера
+            autoDesc.innerText = `+${autoPower} монет/сек`;
+            if (autoPower === 0) {
+                btnUpgradeAuto.innerText = formatNumber(autoUpgradeCost);
+            } else {
+                btnUpgradeAuto.innerText = formatNumber(autoUpgradeCost);
+            }
+            btnUpgradeAuto.disabled = score < autoUpgradeCost;
+
+            // Сохранение прогресса
+            localStorage.setItem('score', score);
+            localStorage.setItem('clickPower', clickPower);
+            localStorage.setItem('autoPower', autoPower);
+            localStorage.setItem('clickLevel', clickLevel);
+        }
+
+        // --- 3. ЛОГИКА КЛИКА ---
+        document.getElementById('coin-container').addEventListener('pointerdown', (e) => {
+            score += clickPower;
+            updateUI();
+
+            // Всплывающий текст
+            const text = document.createElement('div');
+            text.classList.add('floating-text');
+            text.innerText = `+${clickPower}`;
+            text.style.left = (e.clientX) + 'px';
+            text.style.top = (e.clientY) + 'px';
+            document.body.appendChild(text);
+            setTimeout(() => text.remove(), 800);
+
+            // Вибрация
+            if (navigator.vibrate) navigator.vibrate(20);
+            
+            // Анимация баланса
+            balanceEl.style.transform = 'scale(1.1)';
+            setTimeout(() => balanceEl.style.transform = 'scale(1)', 100);
         });
+
+        // --- 4. ЛОГИКА МАГАЗИНА ---
+        btnUpgradeClick.addEventListener('click', () => {
+            if (score >= clickUpgradeCost) {
+                score -= clickUpgradeCost;
+                clickLevel++;
+                clickPower = clickLevel; // +1, +2, +3...
+                clickUpgradeCost = Math.floor(100 * Math.pow(1.5, clickLevel - 1));
+                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+                updateUI();
+            }
+        });
+
+        btnUpgradeAuto.addEventListener('click', () => {
+            if (score >= autoUpgradeCost) {
+                score -= autoUpgradeCost;
+                autoPower++;
+                autoUpgradeCost = Math.floor(50 * Math.pow(2, autoPower));
+                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+                updateUI();
+            }
+        });
+
+        // --- 5. АВТОКЛИКЕР (Каждую секунду) ---
+        setInterval(() => {
+            if (autoPower > 0) {
+                score += autoPower;
+                updateUI();
+            }
+        }, 1000);
+
+        // Инициализация интерфейса при запуске
+        updateUI();
+        
+        // Интеграция с Telegram (чтобы приложение открывалось на весь экран)
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
     </script>
 </body>
 </html>
