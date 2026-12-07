@@ -230,11 +230,13 @@
         <button class="floating-ref-btn" onclick="switchTab('friends')">🎁</button>
     </div>
 
+    <!-- Экран Бизнесов -->
     <div class="screen hidden" id="screen-business">
         <div class="screen-title">💼 Бизнес</div>
         <div class="scrollable-area" id="business-cards"></div>
     </div>
 
+    <!-- Экран Улучшений -->
     <div class="screen hidden" id="screen-upgrades">
         <div class="screen-title">🚀 Улучшения</div>
         <div class="scrollable-area" id="upgrade-cards"></div>
@@ -313,7 +315,6 @@
             maxEnergyLevel: parseInt(localStorage.getItem('ft_maxEnergyLevel')) || 1,
             energyRegen: parseFloat(localStorage.getItem('ft_energyRegen')) || 1,
             energyRegenLevel: parseInt(localStorage.getItem('ft_energyRegenLevel')) || 1,
-            autoLevel: parseInt(localStorage.getItem('ft_autoLevel')) || 0,
             businesses: JSON.parse(localStorage.getItem('ft_businesses')) || {},
             clanId: localStorage.getItem('ft_clanId') || null,
             clanName: localStorage.getItem('ft_clanName') || null,
@@ -323,28 +324,28 @@
         const { doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot } = window.firestoreFunctions;
         const db = window.db;
 
-        // УВЕЛИЧЕН ДОХОД ОТ БИЗНЕСОВ (x2 от предыдущего)
+        // Бизнесы стали дешевле (в 10 раз) для старта, но доход остался высоким
         const bizConfig = [
-            { id: 'b1', name: 'Снежный киоск', icon: '⛺', basePrice: 25000, baseIncome: 100 },
-            { id: 'b2', name: 'Ледяная кофейня', icon: '☕️', basePrice: 100000, baseIncome: 400 },
-            { id: 'b3', name: 'Прокат сноубордов', icon: '🏂', basePrice: 500000, baseIncome: 2000 },
-            { id: 'b4', name: 'Отель "Морозко"', icon: '🏨', basePrice: 2000000, baseIncome: 8000 },
-            { id: 'b5', name: 'Завод снежинок', icon: '❄️', basePrice: 10000000, baseIncome: 30000 },
-            { id: 'b6', name: 'Ресторан "Пингвин"', icon: '🍽', basePrice: 50000000, baseIncome: 100000 },
-            { id: 'b7', name: 'Ледокол', icon: '🚢', basePrice: 200000000, baseIncome: 400000 },
-            { id: 'b8', name: 'Снегоуборочная база', icon: '🚜', basePrice: 1000000000, baseIncome: 1600000 },
-            { id: 'b9', name: 'Горнолыжный курорт', icon: '🏔', basePrice: 5000000000, baseIncome: 6000000 },
-            { id: 'b10', name: 'Аэропорт "Арктика"', icon: '✈️', basePrice: 20000000000, baseIncome: 20000000 },
-            { id: 'b11', name: 'Крипто-ферма', icon: '🖥', basePrice: 100000000000, baseIncome: 100000000 },
-            { id: 'b12', name: 'Космопорт', icon: '🚀', basePrice: 500000000000, baseIncome: 400000000 },
-            { id: 'b13', name: 'Квантовый завод', icon: '⚛️', basePrice: 2500000000000, baseIncome: 2000000000 },
-            { id: 'b14', name: 'Портал Деда Мороза', icon: '🎅', basePrice: 10000000000000, baseIncome: 10000000000 },
-            { id: 'b15', name: 'Галактическая Империя', icon: '🌌', basePrice: 50000000000000, baseIncome: 40000000000 },
-            { id: 'b16', name: 'Терраформирование', icon: '🌍', basePrice: 250000000000000, baseIncome: 200000000000 },
-            { id: 'b17', name: 'Черная дыра', icon: '🕳', basePrice: 1000000000000000, baseIncome: 1000000000000 },
-            { id: 'b18', name: 'Машина времени', icon: '⏳', basePrice: 5000000000000000, baseIncome: 4000000000000 },
-            { id: 'b19', name: 'Банк Вселенной', icon: '🏦', basePrice: 25000000000000000, baseIncome: 20000000000000 },
-            { id: 'b20', name: 'Зимний Абсолют', icon: '👑', basePrice: 100000000000000000, baseIncome: 100000000000000 }
+            { id: 'b1', name: 'Снежный киоск', icon: '⛺', basePrice: 2500, baseIncome: 100 },
+            { id: 'b2', name: 'Ледяная кофейня', icon: '☕️', basePrice: 10000, baseIncome: 400 },
+            { id: 'b3', name: 'Прокат сноубордов', icon: '🏂', basePrice: 50000, baseIncome: 2000 },
+            { id: 'b4', name: 'Отель "Морозко"', icon: '🏨', basePrice: 200000, baseIncome: 8000 },
+            { id: 'b5', name: 'Завод снежинок', icon: '❄️', basePrice: 1000000, baseIncome: 30000 },
+            { id: 'b6', name: 'Ресторан "Пингвин"', icon: '🍽', basePrice: 5000000, baseIncome: 100000 },
+            { id: 'b7', name: 'Ледокол', icon: '🚢', basePrice: 20000000, baseIncome: 400000 },
+            { id: 'b8', name: 'Снегоуборочная база', icon: '🚜', basePrice: 100000000, baseIncome: 1600000 },
+            { id: 'b9', name: 'Горнолыжный курорт', icon: '🏔', basePrice: 500000000, baseIncome: 6000000 },
+            { id: 'b10', name: 'Аэропорт "Арктика"', icon: '✈️', basePrice: 2000000000, baseIncome: 20000000 },
+            { id: 'b11', name: 'Крипто-ферма', icon: '🖥', basePrice: 10000000000, baseIncome: 100000000 },
+            { id: 'b12', name: 'Космопорт', icon: '🚀', basePrice: 50000000000, baseIncome: 400000000 },
+            { id: 'b13', name: 'Квантовый завод', icon: '⚛️', basePrice: 250000000000, baseIncome: 2000000000 },
+            { id: 'b14', name: 'Портал Деда Мороза', icon: '🎅', basePrice: 1000000000000, baseIncome: 10000000000 },
+            { id: 'b15', name: 'Галактическая Империя', icon: '🌌', basePrice: 5000000000000, baseIncome: 40000000000 },
+            { id: 'b16', name: 'Терраформирование', icon: '🌍', basePrice: 25000000000000, baseIncome: 200000000000 },
+            { id: 'b17', name: 'Черная дыра', icon: '🕳', basePrice: 100000000000000, baseIncome: 1000000000000 },
+            { id: 'b18', name: 'Машина времени', icon: '⏳', basePrice: 500000000000000, baseIncome: 4000000000000 },
+            { id: 'b19', name: 'Банк Вселенной', icon: '🏦', basePrice: 2500000000000000, baseIncome: 20000000000000 },
+            { id: 'b20', name: 'Зимний Абсолют', icon: '👑', basePrice: 10000000000000000, baseIncome: 100000000000000 }
         ];
 
         const ranks = [
@@ -445,7 +446,6 @@
             localStorage.setItem('ft_energyRegen', state.energyRegen);
             localStorage.setItem('ft_energyRegenLevel', state.energyRegenLevel);
             localStorage.setItem('ft_businesses', JSON.stringify(state.businesses));
-            localStorage.setItem('ft_autoLevel', state.autoLevel);
             localStorage.setItem('ft_clanId', state.clanId);
             localStorage.setItem('ft_clanName', state.clanName);
             localStorage.setItem('ft_friendsCount', state.friendsCount);
@@ -463,7 +463,6 @@
         function getHourlyIncome() {
             let base = 0;
             bizConfig.forEach(biz => { base += (state.businesses[biz.id] || 0) * biz.baseIncome; });
-            base += (state.autoLevel * 100);
             
             if (state.friendsCount > 0) {
                 base += base * (state.friendsCount * 0.1);
@@ -496,17 +495,28 @@
             document.documentElement.style.setProperty('--bg-dark', currentRank.bg);
         }
 
+        // Отрисовка бизнесов с 3 уровнями
         function renderBusinessCards() {
             let container = document.getElementById('business-cards');
             container.innerHTML = '';
             bizConfig.forEach(biz => {
                 let level = state.businesses[biz.id] || 0;
-                let cost = Math.floor(biz.basePrice * Math.pow(1.7, level));
+                // Цена растет в зависимости от уровня: Базовая * (Уровень+1) * 2
+                let cost = Math.floor(biz.basePrice * (level + 1) * 2);
+                let income = biz.baseIncome * (level + 1);
+                let maxLvl = level >= 3;
+
                 container.innerHTML += `
                     <div class="card" onclick="window.buyBusiness('${biz.id}', ${cost})">
                         <div class="card-icon">${biz.icon}</div>
-                        <div class="card-info"><div class="card-title">${biz.name}</div><div class="card-effect">+${formatNum(biz.baseIncome)}/час</div><div class="card-level">Ур. ${level}</div></div>
-                        <div class="card-btn" style="${state.score >= cost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}"><div class="btn-price">${formatNum(cost)} 🪙</div></div>
+                        <div class="card-info">
+                            <div class="card-title">${biz.name}</div>
+                            <div class="card-effect">+${formatNum(income)}/час</div>
+                            <div class="card-level">Ур. ${level}/3</div>
+                        </div>
+                        <div class="card-btn" style="${state.score >= cost && !maxLvl ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}">
+                            <div class="btn-price">${maxLvl ? 'MAX' : formatNum(cost) + ' 🪙'}</div>
+                        </div>
                     </div>`;
             });
         }
@@ -539,7 +549,7 @@
                     <div class="card-icon">🔋</div>
                     <div class="card-info">
                         <div class="card-title">Лимит энергии</div>
-                        <div class="card-effect">+500 макс. энергии ${energyDisabled ? '(МАКС)' : ''}</div>
+                        <div class="card-effect">+350 макс. энергии ${energyDisabled ? '(МАКС)' : ''}</div>
                         <div class="card-level">Ур. ${state.maxEnergyLevel}/10</div>
                     </div>
                     <div class="card-btn" style="${state.score >= eCost && !energyDisabled ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}">
@@ -576,7 +586,13 @@
         }
 
         window.buyBusiness = function(id, cost) {
-            if (state.score >= cost) { state.score -= cost; state.businesses[id] = (state.businesses[id] || 0) + 1; save(); updateUI(); syncToCloud(); }
+            let level = state.businesses[id] || 0;
+            if (level >= 3) return showToast("Максимальный уровень бизнеса!");
+            if (state.score >= cost) { 
+                state.score -= cost; 
+                state.businesses[id] = level + 1; 
+                save(); updateUI(); syncToCloud(); 
+            }
             else showToast("Мало монет!");
         }
         window.buyClickUpgrade = function(cost) {
@@ -586,7 +602,7 @@
         }
         window.buyMaxEnergyUpgrade = function(cost) {
             if (state.maxEnergyLevel >= 10) return showToast("Достигнут максимальный уровень!");
-            if (state.score >= cost) { state.score -= cost; state.maxEnergyLevel++; state.maxEnergy += 500; save(); updateUI(); syncToCloud(); }
+            if (state.score >= cost) { state.score -= cost; state.maxEnergyLevel++; state.maxEnergy += 350; save(); updateUI(); syncToCloud(); }
             else showToast("Мало монет!");
         }
         window.buyRegenUpgrade = function(cost) {
