@@ -9,7 +9,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // ⚠️ ВСТАВЬТЕ СЮДА ВАШИ КЛЮЧИ ИЗ FIREBASE ⚠️
+        // Ваши ключи Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyDyfdOD_VEdZn7_cQrM3jqGTZvK720nR1U",
             authDomain: "frosttap-325ba.firebaseapp.com",
@@ -32,7 +32,7 @@
         :root {
             --bg-dark: #050505;
             --card-bg: rgba(21, 21, 21, 0.85);
-            --accent: #38bdf8; /* Динамический цвет ранга */
+            --accent: #38bdf8;
             --gold: #fbbf24;
             --text-main: #ffffff;
             --text-muted: #888888;
@@ -92,7 +92,6 @@
         .balance-container { text-align: center; display: flex; flex-direction: column; align-items: center; }
         .balance { font-size: 42px; font-weight: 900; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 20px rgba(255, 255, 255, 0.2); }
         
-        /* Маленькая иконка монеты всегда ледяная */
         .coin-icon-small { 
             width: 32px; height: 32px; 
             background: radial-gradient(circle at 30% 30%, #fff, #7dd3fc, #0284c7); 
@@ -119,7 +118,7 @@
         .coin-wrapper { position: relative; margin-top: 20px; cursor: pointer; transition: transform 0.05s; }
         .coin-wrapper:active { transform: scale(0.95); }
 
-        /* МОНЕТА (ВСЕГДА ЛЕДЯНАЯ) */
+        /* МОНЕТА */
         .main-coin {
             width: 280px; height: 280px; border-radius: 50%;
             background: radial-gradient(circle at 30% 30%, #e0f2fe 0%, #7dd3fc 20%, #0284c7 70%, #082f49 100%);
@@ -324,28 +323,28 @@
         const { doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot } = window.firestoreFunctions;
         const db = window.db;
 
-        // ЦЕНЫ НА ПЕРВЫЕ БИЗНЕСЫ УВЕЛИЧЕНЫ
+        // УВЕЛИЧЕН ДОХОД ОТ БИЗНЕСОВ (x2 от предыдущего)
         const bizConfig = [
-            { id: 'b1', name: 'Снежный киоск', icon: '⛺', basePrice: 25000, baseIncome: 50 },
-            { id: 'b2', name: 'Ледяная кофейня', icon: '☕️', basePrice: 100000, baseIncome: 200 },
-            { id: 'b3', name: 'Прокат сноубордов', icon: '🏂', basePrice: 500000, baseIncome: 1000 },
-            { id: 'b4', name: 'Отель "Морозко"', icon: '🏨', basePrice: 2000000, baseIncome: 4000 },
-            { id: 'b5', name: 'Завод снежинок', icon: '❄️', basePrice: 10000000, baseIncome: 15000 },
-            { id: 'b6', name: 'Ресторан "Пингвин"', icon: '🍽', basePrice: 50000000, baseIncome: 50000 },
-            { id: 'b7', name: 'Ледокол', icon: '🚢', basePrice: 200000000, baseIncome: 200000 },
-            { id: 'b8', name: 'Снегоуборочная база', icon: '🚜', basePrice: 1000000000, baseIncome: 800000 },
-            { id: 'b9', name: 'Горнолыжный курорт', icon: '🏔', basePrice: 5000000000, baseIncome: 3000000 },
-            { id: 'b10', name: 'Аэропорт "Арктика"', icon: '✈️', basePrice: 20000000000, baseIncome: 10000000 },
-            { id: 'b11', name: 'Крипто-ферма', icon: '🖥', basePrice: 100000000000, baseIncome: 50000000 },
-            { id: 'b12', name: 'Космопорт', icon: '🚀', basePrice: 500000000000, baseIncome: 200000000 },
-            { id: 'b13', name: 'Квантовый завод', icon: '⚛️', basePrice: 2500000000000, baseIncome: 1000000000 },
-            { id: 'b14', name: 'Портал Деда Мороза', icon: '🎅', basePrice: 10000000000000, baseIncome: 5000000000 },
-            { id: 'b15', name: 'Галактическая Империя', icon: '🌌', basePrice: 50000000000000, baseIncome: 20000000000 },
-            { id: 'b16', name: 'Терраформирование', icon: '🌍', basePrice: 250000000000000, baseIncome: 100000000000 },
-            { id: 'b17', name: 'Черная дыра', icon: '🕳', basePrice: 1000000000000000, baseIncome: 500000000000 },
-            { id: 'b18', name: 'Машина времени', icon: '⏳', basePrice: 5000000000000000, baseIncome: 2000000000000 },
-            { id: 'b19', name: 'Банк Вселенной', icon: '🏦', basePrice: 25000000000000000, baseIncome: 10000000000000 },
-            { id: 'b20', name: 'Зимний Абсолют', icon: '👑', basePrice: 100000000000000000, baseIncome: 50000000000000 }
+            { id: 'b1', name: 'Снежный киоск', icon: '⛺', basePrice: 25000, baseIncome: 100 },
+            { id: 'b2', name: 'Ледяная кофейня', icon: '☕️', basePrice: 100000, baseIncome: 400 },
+            { id: 'b3', name: 'Прокат сноубордов', icon: '🏂', basePrice: 500000, baseIncome: 2000 },
+            { id: 'b4', name: 'Отель "Морозко"', icon: '🏨', basePrice: 2000000, baseIncome: 8000 },
+            { id: 'b5', name: 'Завод снежинок', icon: '❄️', basePrice: 10000000, baseIncome: 30000 },
+            { id: 'b6', name: 'Ресторан "Пингвин"', icon: '🍽', basePrice: 50000000, baseIncome: 100000 },
+            { id: 'b7', name: 'Ледокол', icon: '🚢', basePrice: 200000000, baseIncome: 400000 },
+            { id: 'b8', name: 'Снегоуборочная база', icon: '🚜', basePrice: 1000000000, baseIncome: 1600000 },
+            { id: 'b9', name: 'Горнолыжный курорт', icon: '🏔', basePrice: 5000000000, baseIncome: 6000000 },
+            { id: 'b10', name: 'Аэропорт "Арктика"', icon: '✈️', basePrice: 20000000000, baseIncome: 20000000 },
+            { id: 'b11', name: 'Крипто-ферма', icon: '🖥', basePrice: 100000000000, baseIncome: 100000000 },
+            { id: 'b12', name: 'Космопорт', icon: '🚀', basePrice: 500000000000, baseIncome: 400000000 },
+            { id: 'b13', name: 'Квантовый завод', icon: '⚛️', basePrice: 2500000000000, baseIncome: 2000000000 },
+            { id: 'b14', name: 'Портал Деда Мороза', icon: '🎅', basePrice: 10000000000000, baseIncome: 10000000000 },
+            { id: 'b15', name: 'Галактическая Империя', icon: '🌌', basePrice: 50000000000000, baseIncome: 40000000000 },
+            { id: 'b16', name: 'Терраформирование', icon: '🌍', basePrice: 250000000000000, baseIncome: 200000000000 },
+            { id: 'b17', name: 'Черная дыра', icon: '🕳', basePrice: 1000000000000000, baseIncome: 1000000000000 },
+            { id: 'b18', name: 'Машина времени', icon: '⏳', basePrice: 5000000000000000, baseIncome: 4000000000000 },
+            { id: 'b19', name: 'Банк Вселенной', icon: '🏦', basePrice: 25000000000000000, baseIncome: 20000000000000 },
+            { id: 'b20', name: 'Зимний Абсолют', icon: '👑', basePrice: 100000000000000000, baseIncome: 100000000000000 }
         ];
 
         const ranks = [
@@ -493,7 +492,6 @@
                 document.getElementById('rank-progress').style.width = '100%';
             }
 
-            // Меняем цвета интерфейса
             document.documentElement.style.setProperty('--accent', currentRank.color);
             document.documentElement.style.setProperty('--bg-dark', currentRank.bg);
         }
@@ -516,14 +514,53 @@
         function renderUpgradeCards() {
             let container = document.getElementById('upgrade-cards');
             container.innerHTML = '';
+            
+            // 1. Мультитап (Максимум 10 уровней)
             let cCost = Math.floor(150 * Math.pow(1.6, state.clickLevel - 1));
-            container.innerHTML += `<div class="card" onclick="window.buyClickUpgrade(${cCost})"><div class="card-icon">👆</div><div class="card-info"><div class="card-title">Мультитап</div><div class="card-effect">+${state.clickLevel} за клик</div><div class="card-level">Ур. ${state.clickLevel}</div></div><div class="card-btn" style="${state.score >= cCost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}"><div class="btn-price">${formatNum(cCost)} 🪙</div></div></div>`;
+            let clickDisabled = state.clickLevel >= 10;
+            container.innerHTML += `
+                <div class="card" onclick="window.buyClickUpgrade(${cCost})">
+                    <div class="card-icon">👆</div>
+                    <div class="card-info">
+                        <div class="card-title">Мультитап</div>
+                        <div class="card-effect">+${state.clickLevel} за клик ${clickDisabled ? '(МАКС)' : ''}</div>
+                        <div class="card-level">Ур. ${state.clickLevel}/10</div>
+                    </div>
+                    <div class="card-btn" style="${state.score >= cCost && !clickDisabled ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}">
+                        <div class="btn-price">${clickDisabled ? 'MAX' : formatNum(cCost) + ' 🪙'}</div>
+                    </div>
+                </div>`;
+
+            // 2. Лимит энергии (Максимум 10 уровней)
             let eCost = Math.floor(500 * Math.pow(1.5, state.maxEnergyLevel - 1));
-            container.innerHTML += `<div class="card" onclick="window.buyMaxEnergyUpgrade(${eCost})"><div class="card-icon">🔋</div><div class="card-info"><div class="card-title">Лимит энергии</div><div class="card-effect">+500 макс. энергии</div><div class="card-level">Ур. ${state.maxEnergyLevel}</div></div><div class="card-btn" style="${state.score >= eCost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}"><div class="btn-price">${formatNum(eCost)} 🪙</div></div></div>`;
+            let energyDisabled = state.maxEnergyLevel >= 10;
+            container.innerHTML += `
+                <div class="card" onclick="window.buyMaxEnergyUpgrade(${eCost})">
+                    <div class="card-icon">🔋</div>
+                    <div class="card-info">
+                        <div class="card-title">Лимит энергии</div>
+                        <div class="card-effect">+500 макс. энергии ${energyDisabled ? '(МАКС)' : ''}</div>
+                        <div class="card-level">Ур. ${state.maxEnergyLevel}/10</div>
+                    </div>
+                    <div class="card-btn" style="${state.score >= eCost && !energyDisabled ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}">
+                        <div class="btn-price">${energyDisabled ? 'MAX' : formatNum(eCost) + ' 🪙'}</div>
+                    </div>
+                </div>`;
+
+            // 3. Скорость энергии (Без лимита)
             let rCost = Math.floor(1000 * Math.pow(1.8, state.energyRegenLevel - 1));
-            container.innerHTML += `<div class="card" onclick="window.buyRegenUpgrade(${rCost})"><div class="card-icon">⚡</div><div class="card-info"><div class="card-title">Скорость энергии</div><div class="card-effect">+1 энергии в сек.</div><div class="card-level">Ур. ${state.energyRegenLevel}</div></div><div class="card-btn" style="${state.score >= rCost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}"><div class="btn-price">${formatNum(rCost)} 🪙</div></div></div>`;
-            let aCost = Math.floor(10000 * Math.pow(2, state.autoLevel));
-            container.innerHTML += `<div class="card" onclick="window.buyAutoUpgrade(${aCost})"><div class="card-icon">🤖</div><div class="card-info"><div class="card-title">Снежный робот</div><div class="card-effect">+100/час</div><div class="card-level">Ур. ${state.autoLevel}</div></div><div class="card-btn" style="${state.score >= aCost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}"><div class="btn-price">${formatNum(aCost)} 🪙</div></div></div>`;
+            container.innerHTML += `
+                <div class="card" onclick="window.buyRegenUpgrade(${rCost})">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-info">
+                        <div class="card-title">Скорость энергии</div>
+                        <div class="card-effect">+1 энергии в сек.</div>
+                        <div class="card-level">Ур. ${state.energyRegenLevel}</div>
+                    </div>
+                    <div class="card-btn" style="${state.score >= rCost ? 'border-color: var(--accent); background: rgba(255, 255, 255, 0.1);' : ''}">
+                        <div class="btn-price">${formatNum(rCost)} 🪙</div>
+                    </div>
+                </div>`;
         }
 
         function updateUI() {
@@ -543,19 +580,17 @@
             else showToast("Мало монет!");
         }
         window.buyClickUpgrade = function(cost) {
-            if (state.score >= cost) { state.score -= cost; state.clickLevel++; state.clickPower += state.clickLevel; save(); updateUI(); syncToCloud(); }
+            if (state.clickLevel >= 10) return showToast("Достигнут максимальный уровень!");
+            if (state.score >= cost) { state.score -= cost; state.clickLevel++; state.clickPower = state.clickLevel; save(); updateUI(); syncToCloud(); }
             else showToast("Мало монет!");
         }
         window.buyMaxEnergyUpgrade = function(cost) {
+            if (state.maxEnergyLevel >= 10) return showToast("Достигнут максимальный уровень!");
             if (state.score >= cost) { state.score -= cost; state.maxEnergyLevel++; state.maxEnergy += 500; save(); updateUI(); syncToCloud(); }
             else showToast("Мало монет!");
         }
         window.buyRegenUpgrade = function(cost) {
             if (state.score >= cost) { state.score -= cost; state.energyRegenLevel++; state.energyRegen += 1; save(); updateUI(); syncToCloud(); }
-            else showToast("Мало монет!");
-        }
-        window.buyAutoUpgrade = function(cost) {
-            if (state.score >= cost) { state.score -= cost; state.autoLevel++; save(); updateUI(); syncToCloud(); }
             else showToast("Мало монет!");
         }
 
@@ -634,7 +669,7 @@
         });
 
         document.getElementById('share-btn').addEventListener('click', () => {
-            const botUsername = "tapalka_version2_bot";
+            const botUsername = "FrostTap_Bot";
             const refLink = `https://t.me/${botUsername}?start=ref_${tgUser.id}`;
             if (navigator.share) {
                 navigator.share({ title: 'FrostTap', text: 'Присоединяйся к игре!', url: refLink });
