@@ -9,7 +9,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // Ваши ключи Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyDyfdOD_VEdZn7_cQrM3jqGTZvK720nR1U",
             authDomain: "frosttap-325ba.firebaseapp.com",
@@ -174,11 +173,22 @@
         .leader-item.me { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
 
         /* Нижнее меню */
-        .bottom-nav { display: flex; background: var(--nav-bg); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,0.05); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-        .nav-btn { flex: 1; padding: 10px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--text-muted); font-size: 9px; font-weight: 600; cursor: pointer; transition: color 0.3s; }
+        .bottom-nav { display: flex; background: var(--nav-bg); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,0.05); padding-bottom: env(safe-area-inset-bottom); z-index: 10; position: relative; }
+        .nav-btn { flex: 1; padding: 10px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--text-muted); font-size: 9px; font-weight: 600; cursor: pointer; transition: color 0.3s; position: relative; }
         .nav-btn.active { color: var(--accent); }
         .nav-icon { font-size: 18px; filter: grayscale(100%) opacity(0.7); transition: filter 0.3s; }
         .nav-btn.active .nav-icon { filter: grayscale(0%) opacity(1); }
+
+        /* Бейджи-индикаторы на меню */
+        .nav-badge {
+            position: absolute; top: 2px; right: calc(50% - 18px);
+            background: var(--danger); color: white;
+            font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 10px;
+            display: none; min-width: 16px; text-align: center; line-height: 1.2;
+            box-shadow: 0 2px 5px rgba(239, 68, 68, 0.5);
+            border: 1px solid #000;
+        }
+        .nav-badge.show { display: block; }
 
         /* Уведомление */
         .toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--danger); color: white; padding: 12px 24px; border-radius: 20px; font-weight: 600; font-size: 14px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 1000; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
@@ -230,13 +240,11 @@
         <button class="floating-ref-btn" onclick="switchTab('friends')">🎁</button>
     </div>
 
-    <!-- Экран Бизнесов -->
     <div class="screen hidden" id="screen-business">
         <div class="screen-title">💼 Бизнес</div>
         <div class="scrollable-area" id="business-cards"></div>
     </div>
 
-    <!-- Экран Улучшений -->
     <div class="screen hidden" id="screen-upgrades">
         <div class="screen-title">🚀 Улучшения</div>
         <div class="scrollable-area" id="upgrade-cards"></div>
@@ -291,8 +299,14 @@
 
     <div class="bottom-nav">
         <button class="nav-btn active" id="nav-game"><span class="nav-icon">❄️</span> Игра</button>
-        <button class="nav-btn" id="nav-business"><span class="nav-icon">💼</span> Бизнес</button>
-        <button class="nav-btn" id="nav-upgrades"><span class="nav-icon">🚀</span> Прокачка</button>
+        <button class="nav-btn" id="nav-business">
+            <span class="nav-badge" id="badge-business">0</span>
+            <span class="nav-icon">💼</span> Бизнес
+        </button>
+        <button class="nav-btn" id="nav-upgrades">
+            <span class="nav-badge" id="badge-upgrades">0</span>
+            <span class="nav-icon">🚀</span> Прокачка
+        </button>
         <button class="nav-btn" id="nav-friends"><span class="nav-icon">🤝</span> Друзья</button>
         <button class="nav-btn" id="nav-clans"><span class="nav-icon">🛡</span> Кланы</button>
         <button class="nav-btn" id="nav-leaderboard"><span class="nav-icon">🏆</span> Топ</button>
@@ -302,8 +316,15 @@
         window.addEventListener('firebaseReady', initGame);
 
         let tgUser = { id: 'test_user_123', first_name: 'Игрок' };
-        if (window.Telegram && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
-            tgUser = window.Telegram.WebApp.initDataUnsafe.user;
+        let startParam = null;
+        
+        if (window.Telegram && window.Telegram.WebApp.initDataUnsafe) {
+            if(window.Telegram.WebApp.initDataUnsafe.user) {
+                tgUser = window.Telegram.WebApp.initDataUnsafe.user;
+            }
+            if (window.Telegram.WebApp.initDataUnsafe.start_param) {
+                startParam = window.Telegram.WebApp.initDataUnsafe.start_param;
+            }
         }
 
         let state = {
@@ -318,13 +339,13 @@
             businesses: JSON.parse(localStorage.getItem('ft_businesses')) || {},
             clanId: localStorage.getItem('ft_clanId') || null,
             clanName: localStorage.getItem('ft_clanName') || null,
-            friendsCount: parseInt(localStorage.getItem('ft_friendsCount')) || 0
+            friendsCount: parseInt(localStorage.getItem('ft_friendsCount')) || 0,
+            lastPlayed: parseInt(localStorage.getItem('ft_lastPlayed')) || Date.now()
         };
 
-        const { doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot } = window.firestoreFunctions;
+        const { doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot, updateDoc, increment } = window.firestoreFunctions;
         const db = window.db;
 
-        // Бизнесы стали дешевле (в 10 раз) для старта, но доход остался высоким
         const bizConfig = [
             { id: 'b1', name: 'Снежный киоск', icon: '⛺', basePrice: 2500, baseIncome: 100 },
             { id: 'b2', name: 'Ледяная кофейня', icon: '☕️', basePrice: 10000, baseIncome: 400 },
@@ -360,6 +381,48 @@
             { name: 'Mythic', minScore: 100000000000, color: '#9b59b6', bg: '#1a0b1f' },
             { name: 'Godlike', minScore: 1000000000000, color: '#ffffff', bg: '#000000' }
         ];
+
+        function calculateOfflineProgress() {
+            const now = Date.now();
+            const timeDiffSeconds = Math.floor((now - state.lastPlayed) / 1000);
+            const maxOfflineSeconds = 3 * 60 * 60; 
+            const effectiveSeconds = Math.min(timeDiffSeconds, maxOfflineSeconds);
+
+            if (effectiveSeconds > 60) {
+                let hourly = getHourlyIncome();
+                let earnedScore = Math.floor((hourly / 3600) * effectiveSeconds);
+                if (earnedScore > 0) state.score += earnedScore;
+                let energyGained = Math.floor(state.energyRegen * effectiveSeconds);
+                state.energy = Math.min(state.maxEnergy, state.energy + energyGained);
+                
+                let hours = Math.floor(effectiveSeconds / 3600);
+                let minutes = Math.floor((effectiveSeconds % 3600) / 60);
+                if (earnedScore > 0) showToast(`Офлайн-доход: +${formatNum(earnedScore)} 🪙 (${hours}ч ${minutes}м)`, true);
+            }
+            state.lastPlayed = now;
+            save();
+        }
+
+        async function processReferral() {
+            if (startParam && startParam.startsWith('ref_')) {
+                const referrerId = startParam.replace('ref_', '');
+                if (referrerId !== tgUser.id.toString()) {
+                    try {
+                        const refRef = doc(db, "referrals", `${referrerId}_${tgUser.id}`);
+                        const refDoc = await getDoc(refRef);
+                        if (!refDoc.exists()) {
+                            await setDoc(refRef, {
+                                referrer: referrerId,
+                                newPlayer: tgUser.id.toString(),
+                                newPlayerName: tgUser.first_name,
+                                date: new Date()
+                            });
+                            showToast("Вы зашли по реферальной ссылке!", true);
+                        }
+                    } catch (e) { console.error("Ошибка рефералки:", e); }
+                }
+            }
+        }
 
         async function syncToCloud() {
             try {
@@ -449,6 +512,7 @@
             localStorage.setItem('ft_clanId', state.clanId);
             localStorage.setItem('ft_clanName', state.clanName);
             localStorage.setItem('ft_friendsCount', state.friendsCount);
+            localStorage.setItem('ft_lastPlayed', state.lastPlayed);
         }
 
         function formatNum(num) {
@@ -463,10 +527,7 @@
         function getHourlyIncome() {
             let base = 0;
             bizConfig.forEach(biz => { base += (state.businesses[biz.id] || 0) * biz.baseIncome; });
-            
-            if (state.friendsCount > 0) {
-                base += base * (state.friendsCount * 0.1);
-            }
+            if (state.friendsCount > 0) base += base * (state.friendsCount * 0.1);
             return base;
         }
 
@@ -483,7 +544,6 @@
             }
 
             document.getElementById('rank-name').innerText = currentRank.name;
-            
             if (nextRank) {
                 let progress = ((state.score - currentRank.minScore) / (nextRank.minScore - currentRank.minScore)) * 100;
                 document.getElementById('rank-progress').style.width = Math.min(100, progress) + '%';
@@ -495,13 +555,54 @@
             document.documentElement.style.setProperty('--bg-dark', currentRank.bg);
         }
 
-        // Отрисовка бизнесов с 3 уровнями
+        // ФУНКЦИЯ ОБНОВЛЕНИЯ БЕЙДЖЕЙ НА МЕНЮ
+        function updateBadges() {
+            // 1. Считаем доступные бизнесы
+            let availableBiz = 0;
+            bizConfig.forEach(biz => {
+                let level = state.businesses[biz.id] || 0;
+                if (level < 3) {
+                    let cost = Math.floor(biz.basePrice * (level + 1) * 2);
+                    if (state.score >= cost) availableBiz++;
+                }
+            });
+            let badgeBiz = document.getElementById('badge-business');
+            if (availableBiz > 0) {
+                badgeBiz.innerText = availableBiz;
+                badgeBiz.classList.add('show');
+            } else {
+                badgeBiz.classList.remove('show');
+            }
+
+            // 2. Считаем доступные улучшения
+            let availableUpg = 0;
+            
+            // Мультитап
+            let cCost = Math.floor(150 * Math.pow(1.6, state.clickLevel - 1));
+            if (state.clickLevel < 10 && state.score >= cCost) availableUpg++;
+            
+            // Энергия
+            let eCost = Math.floor(500 * Math.pow(1.5, state.maxEnergyLevel - 1));
+            if (state.maxEnergyLevel < 10 && state.score >= eCost) availableUpg++;
+            
+            // Регенерация
+            let rCost = Math.floor(1000 * Math.pow(1.8, state.energyRegenLevel - 1));
+            if (state.score >= rCost) availableUpg++;
+
+            let badgeUpg = document.getElementById('badge-upgrades');
+            if (availableUpg > 0) {
+                badgeUpg.innerText = availableUpg;
+                badgeUpg.classList.add('show');
+            } else {
+                badgeUpg.classList.remove('show');
+            }
+        }
+
         function renderBusinessCards() {
             let container = document.getElementById('business-cards');
             container.innerHTML = '';
             bizConfig.forEach(biz => {
                 let level = state.businesses[biz.id] || 0;
-                // Цена растет в зависимости от уровня: Базовая * (Уровень+1) * 2
                 let cost = Math.floor(biz.basePrice * (level + 1) * 2);
                 let income = biz.baseIncome * (level + 1);
                 let maxLvl = level >= 3;
@@ -525,7 +626,6 @@
             let container = document.getElementById('upgrade-cards');
             container.innerHTML = '';
             
-            // 1. Мультитап (Максимум 10 уровней)
             let cCost = Math.floor(150 * Math.pow(1.6, state.clickLevel - 1));
             let clickDisabled = state.clickLevel >= 10;
             container.innerHTML += `
@@ -541,7 +641,6 @@
                     </div>
                 </div>`;
 
-            // 2. Лимит энергии (Максимум 10 уровней)
             let eCost = Math.floor(500 * Math.pow(1.5, state.maxEnergyLevel - 1));
             let energyDisabled = state.maxEnergyLevel >= 10;
             container.innerHTML += `
@@ -557,7 +656,6 @@
                     </div>
                 </div>`;
 
-            // 3. Скорость энергии (Без лимита)
             let rCost = Math.floor(1000 * Math.pow(1.8, state.energyRegenLevel - 1));
             container.innerHTML += `
                 <div class="card" onclick="window.buyRegenUpgrade(${rCost})">
@@ -583,6 +681,7 @@
             updateRank(); 
             renderBusinessCards();
             renderUpgradeCards();
+            updateBadges(); // Обновляем кружочки
         }
 
         window.buyBusiness = function(id, cost) {
@@ -616,6 +715,7 @@
             state.energy = Math.max(0, state.energy - 1);
             document.getElementById('balance').innerText = formatNum(state.score);
             document.getElementById('energy-text').innerText = Math.floor(state.energy);
+            
             const text = document.createElement('div');
             text.classList.add('floating-text'); text.innerText = `+${formatNum(state.clickPower)}`;
             text.style.left = e.clientX + 'px'; text.style.top = e.clientY + 'px';
@@ -623,6 +723,7 @@
             if (navigator.vibrate) navigator.vibrate(10);
             
             updateRank(); 
+            updateBadges(); // Проверяем бейджи после клика
         });
 
         setInterval(() => {
@@ -635,8 +736,12 @@
                 state.score += hourly / 3600;
                 document.getElementById('balance').innerText = formatNum(state.score);
                 updateRank();
+                updateBadges(); // Проверяем бейджи каждую секунду
             }
+            state.lastPlayed = Date.now(); 
         }, 1000);
+
+        setInterval(() => { syncToCloud(); save(); }, 10000);
 
         function updateTimer() {
             const now = new Date();
@@ -652,8 +757,6 @@
         }
         setInterval(updateTimer, 1000);
         updateTimer();
-
-        setInterval(() => { syncToCloud(); save(); }, 10000);
 
         const navs = {
             'game': { btn: document.getElementById('nav-game'), screen: document.getElementById('screen-game') },
@@ -703,10 +806,13 @@
             toast.innerText = msg;
             toast.style.background = isSuccess ? 'var(--success)' : 'var(--danger)';
             toast.classList.add('show'); clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2000);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
         function initGame() {
+            calculateOfflineProgress();
+            processReferral(); 
+            
             updateUI();
             listenLeaderboard();
             listenClans();
