@@ -3,348 +3,739 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тапалка Монетка PRO</title>
-    <!-- Подключаем скрипт Telegram для интеграции -->
+    <title>Зимняя Тапалка PRO</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+
         :root {
-            --bg-color: #1e1e2f;
-            --panel-color: #2a2a40;
-            --gold: #ffd700;
-            --text-color: #ffffff;
+            --bg-dark: #0f172a;
+            --bg-panel: rgba(30, 41, 59, 0.8);
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gold: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             margin: 0;
             padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-main);
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            background: linear-gradient(135deg, var(--bg-color), #12121c);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--text-color);
             overflow: hidden;
             user-select: none;
-            height: 100vh;
-        }
-
-        /* Верхняя панель со счетом */
-        .header {
-            width: 100%;
-            padding: 20px 0;
-            text-align: center;
-            background: rgba(0,0,0,0.2);
-            border-bottom-left-radius: 20px;
-            border-bottom-right-radius: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            position: relative;
-            z-index: 10;
-        }
-
-        .balance {
-            font-size: 42px;
-            font-weight: bold;
-            color: var(--gold);
-            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-            transition: transform 0.1s;
-        }
-
-        .per-second {
-            font-size: 16px;
-            color: #a0a0b0;
-            margin-top: 5px;
-        }
-
-        /* Зона с монетой */
-        .game-area {
-            flex-grow: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            width: 100%;
-        }
-
-        .coin-container {
-            cursor: pointer;
-            transition: transform 0.05s ease;
             position: relative;
         }
 
-        .coin-container:active {
-            transform: scale(0.9);
+        /* Снежный фон */
+        .snow-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            opacity: 0.3;
+            z-index: 0;
         }
 
-        /* Дизайн монеты (меняется в зависимости от уровня) */
-        .coin {
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 80px;
-            font-weight: bold;
-            box-shadow: inset 0 0 30px rgba(255,255,255,0.6), 0 15px 25px rgba(0,0,0,0.5);
-            transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
-        }
-
-        /* Уровни монет */
-        .coin.bronze {
-            background: radial-gradient(circle at 30% 30%, #cd7f32, #a0522d, #8b4513);
-            border: 8px solid #6b3410;
-            color: #4a2208;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.4);
-        }
-        .coin.silver {
-            background: radial-gradient(circle at 30% 30%, #e0e0e0, #a9a9a9, #808080);
-            border: 8px solid #696969;
-            color: #404040;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
-        }
-        .coin.gold {
-            background: radial-gradient(circle at 30% 30%, #ffdf00, #ffb300, #cc8800);
-            border: 8px solid #e6a800;
-            color: #b37700;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
-        }
-        .coin.diamond {
-            background: radial-gradient(circle at 30% 30%, #b9f2ff, #00bfff, #008b8b);
-            border: 8px solid #008b8b;
-            color: #004d4d;
-            box-shadow: inset 0 0 30px rgba(255,255,255,0.8), 0 0 40px rgba(0, 191, 255, 0.8), 0 15px 25px rgba(0,0,0,0.5);
-        }
-
-        /* Магазин */
-        .shop {
-            width: 90%;
-            max-width: 400px;
-            margin-bottom: 20px;
-            background: var(--panel-color);
-            border-radius: 20px;
-            padding: 15px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-            z-index: 10;
-        }
-
-        .shop-item {
+        /* Верхняя панель */
+        .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .shop-item:last-child {
-            border-bottom: none;
+            padding: 15px 20px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
         }
 
-        .shop-item-info {
+        .balance-container {
             display: flex;
             flex-direction: column;
         }
 
-        .item-title {
-            font-weight: bold;
-            font-size: 16px;
-        }
-
-        .item-desc {
+        .balance-title {
             font-size: 12px;
-            color: #a0a0b0;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .btn-buy {
-            background: #00c853;
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 10px;
+        .balance {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+        }
+
+        .coin-icon-small {
+            width: 24px; height: 24px;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--gold), #b45309);
+            border-radius: 50%;
+            border: 2px solid #fcd34d;
+        }
+
+        .stats {
+            text-align: right;
+        }
+
+        .stat-item {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .stat-item span {
+            color: var(--accent);
             font-weight: bold;
+        }
+
+        /* Игровая зона (Вкладка 1) */
+        .screen {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 5;
+            transition: opacity 0.3s;
+        }
+
+        .screen.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        /* Энергия */
+        .energy-container {
+            position: absolute;
+            top: 20px;
+            width: 80%;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .energy-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .energy-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .energy-text {
+            font-size: 14px;
+            margin-top: 5px;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        /* Монета */
+        .coin-container {
             cursor: pointer;
-            transition: background 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 200, 83, 0.3);
+            transition: transform 0.05s ease;
+            margin-top: 50px;
+            position: relative;
+            filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.3));
         }
 
-        .btn-buy:active {
-            background: #00e676;
-            transform: scale(0.95);
+        .coin-container:active {
+            transform: scale(0.92);
         }
 
-        .btn-buy:disabled {
-            background: #555;
-            color: #888;
-            cursor: not-allowed;
-            box-shadow: none;
+        .coin {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #7dd3fc, #38bdf8, #0284c7);
+            border: 8px solid #bae6fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+            box-shadow: inset 0 0 40px rgba(255,255,255,0.8), inset 0 -10px 20px rgba(0,0,0,0.2);
+            color: #e0f2fe;
+            text-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Всплывающий текст */
+        /* Блик на монете */
+        .coin::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.8) 50%, transparent 60%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        /* Всплывающий текст (снежинки и цифры) */
         .floating-text {
             position: absolute;
-            color: #fff;
             font-size: 36px;
-            font-weight: bold;
+            font-weight: 900;
             pointer-events: none;
             animation: floatUp 0.8s ease-out forwards;
-            text-shadow: 0 0 10px #000, 0 0 5px #ffd700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
             z-index: 100;
+            color: var(--accent);
         }
 
         @keyframes floatUp {
             0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -150%) scale(1.5); }
         }
+
+        /* Нижняя навигация */
+        .bottom-nav {
+            display: flex;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn.active {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.1);
+            border-top: 3px solid var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        /* Экран Улучшений (Вкладка 2) */
+        .shop-screen {
+            padding: 20px;
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+
+        .shop-header {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .upgrade-card {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .upgrade-card:active {
+            transform: scale(0.98);
+        }
+
+        .upgrade-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(56, 189, 248, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .upgrade-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upgrade-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .upgrade-level {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .btn-buy {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 90px;
+            transition: background 0.2s;
+        }
+
+        .btn-buy:active {
+            background: var(--accent-hover);
+        }
+
+        .btn-buy:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .btn-buy .price {
+            font-size: 12px;
+            color: rgba(0,0,0,0.6);
+        }
+        .btn-buy:disabled .price {
+            color: #475569;
+        }
+
+        /* Уведомление */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--danger);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="balance" id="balance">0</div>
-        <div class="per-second" id="per-second">+0 в секунду</div>
+    <div class="snow-bg"></div>
+
+    <!-- Верхняя панель -->
+    <div class="top-bar">
+        <div class="balance-container">
+            <div class="balance-title">Баланс</div>
+            <div class="balance">
+                <div class="coin-icon-small"></div>
+                <span id="balance">0</span>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat-item">В секунду: <span id="per-second">+0</span></div>
+            <div class="stat-item">За клик: <span id="per-click">+1</span></div>
+        </div>
     </div>
 
-    <div class="game-area" id="game-area">
+    <!-- ЭКРАН 1: Игра -->
+    <div class="screen" id="game-screen">
+        <div class="energy-container">
+            <div class="energy-bar-bg">
+                <div class="energy-bar-fill" id="energy-bar"></div>
+            </div>
+            <div class="energy-text"><span id="energy-text">1000</span> / <span id="max-energy">1000</span> ⚡️</div>
+        </div>
+
         <div class="coin-container" id="coin-container">
-            <div class="coin bronze" id="coin">₽</div>
+            <div class="coin">❄️</div>
         </div>
     </div>
 
-    <div class="shop">
-        <div class="shop-item">
-            <div class="shop-item-info">
-                <span class="item-title">Улучшить клик</span>
-                <span class="item-desc" id="multiplier-desc">+1 за тап (Ур. 1)</span>
+    <!-- ЭКРАН 2: Улучшения (Магазин) -->
+    <div class="screen shop-screen hidden" id="shop-screen">
+        <div class="shop-header">Улучшения</div>
+        
+        <!-- Карточка 1: Сила клика -->
+        <div class="upgrade-card">
+            <div class="upgrade-icon">👆</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">Мультитап</div>
+                <div class="upgrade-desc">Увеличивает доход за один тап</div>
+                <div class="upgrade-level">Уровень <span id="lvl-click">1</span></div>
             </div>
-            <button class="btn-buy" id="btn-upgrade-click">Купить</button>
+            <button class="btn-buy" id="btn-click">
+                <span>Купить</span>
+                <span class="price"><span id="price-click">100</span> 🪙</span>
+            </button>
         </div>
-        <div class="shop-item">
-            <div class="shop-item-info">
-                <span class="item-title">Нанять помощника</span>
-                <span class="item-desc" id="auto-desc">+0 монет/сек</span>
+
+        <!-- Карточка 2: Энергия (Максимум) -->
+        <div class="upgrade-card">
+            <div class="upgrade-icon">🔋</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">Лимит энергии</div>
+                <div class="upgrade-desc">Увеличивает максимальный запас</div>
+                <div class="upgrade-level">Уровень <span id="lvl-max-energy">1</span></div>
             </div>
-            <button class="btn-buy" id="btn-upgrade-auto">50</button>
+            <button class="btn-buy" id="btn-max-energy">
+                <span>Купить</span>
+                <span class="price"><span id="price-max-energy">200</span> 🪙</span>
+            </button>
         </div>
+
+        <!-- Карточка 3: Восстановление энергии -->
+        <div class="upgrade-card">
+            <div class="upgrade-icon">⚡️</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">Скорость восстановления</div>
+                <div class="upgrade-desc">Энергия восстанавливается быстрее</div>
+                <div class="upgrade-level">Уровень <span id="lvl-energy-speed">1</span></div>
+            </div>
+            <button class="btn-buy" id="btn-energy-speed">
+                <span>Купить</span>
+                <span class="price"><span id="price-energy-speed">500</span> 🪙</span>
+            </button>
+        </div>
+
+        <!-- Карточка 4: Автокликер -->
+        <div class="upgrade-card">
+            <div class="upgrade-icon">🤖</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">Снежный помощник</div>
+                <div class="upgrade-desc">Пассивный доход каждую секунду</div>
+                <div class="upgrade-level">Уровень <span id="lvl-auto">1</span></div>
+            </div>
+            <button class="btn-buy" id="btn-auto">
+                <span>Купить</span>
+                <span class="price"><span id="price-auto">1000</span> 🪙</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div class="toast" id="toast">Недостаточно монет!</div>
+
+    <!-- Нижняя навигация -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" id="nav-game">
+            <span class="nav-icon">❄️</span>
+            Игра
+        </button>
+        <button class="nav-btn" id="nav-shop">
+            <span class="nav-icon">🛒</span>
+            Улучшения
+        </button>
     </div>
 
     <script>
-        // --- 1. ПЕРЕМЕННЫЕ И СТОИМОСТЬ ---
-        let score = parseInt(localStorage.getItem('score')) || 0;
-        let clickPower = parseInt(localStorage.getItem('clickPower')) || 1;
-        let autoPower = parseInt(localStorage.getItem('autoPower')) || 0;
-        let clickLevel = parseInt(localStorage.getItem('clickLevel')) || 1;
+        // --- 1. СОСТОЯНИЕ ИГРЫ ---
+        let state = {
+            score: parseInt(localStorage.getItem('w_score')) || 0,
+            clickPower: parseInt(localStorage.getItem('w_clickPower')) || 1,
+            clickLevel: parseInt(localStorage.getItem('w_clickLevel')) || 1,
+            
+            energy: parseInt(localStorage.getItem('w_energy')) || 1000,
+            maxEnergy: parseInt(localStorage.getItem('w_maxEnergy')) || 1000,
+            maxEnergyLevel: parseInt(localStorage.getItem('w_maxEnergyLevel')) || 1,
+            energyRegen: parseInt(localStorage.getItem('w_energyRegen')) || 1, // восстанавливается в сек
+            energyRegenLevel: parseInt(localStorage.getItem('w_energyRegenLevel')) || 1,
+            
+            autoPower: parseInt(localStorage.getItem('w_autoPower')) || 0,
+            autoLevel: parseInt(localStorage.getItem('w_autoLevel')) || 0,
+        };
 
-        // Стоимость улучшений
-        let clickUpgradeCost = Math.floor(100 * Math.pow(1.5, clickLevel - 1));
-        let autoUpgradeCost = autoPower === 0 ? 50 : Math.floor(50 * Math.pow(2, autoPower));
+        // Функция сохранения
+        function save() {
+            localStorage.setItem('w_score', state.score);
+            localStorage.setItem('w_clickPower', state.clickPower);
+            localStorage.setItem('w_clickLevel', state.clickLevel);
+            localStorage.setItem('w_energy', state.energy);
+            localStorage.setItem('w_maxEnergy', state.maxEnergy);
+            localStorage.setItem('w_maxEnergyLevel', state.maxEnergyLevel);
+            localStorage.setItem('w_energyRegen', state.energyRegen);
+            localStorage.setItem('w_energyRegenLevel', state.energyRegenLevel);
+            localStorage.setItem('w_autoPower', state.autoPower);
+            localStorage.setItem('w_autoLevel', state.autoLevel);
+        }
 
-        // Элементы
-        const balanceEl = document.getElementById('balance');
-        const perSecondEl = document.getElementById('per-second');
-        const coinEl = document.getElementById('coin');
-        const btnUpgradeClick = document.getElementById('btn-upgrade-click');
-        const btnUpgradeAuto = document.getElementById('btn-upgrade-auto');
-        const multiplierDesc = document.getElementById('multiplier-desc');
-        const autoDesc = document.getElementById('auto-desc');
-        const gameArea = document.getElementById('game-area');
+        // --- 2. СТОИМОСТЬ УЛУЧШЕНИЙ ---
+        function getCost(type) {
+            if (type === 'click') return Math.floor(100 * Math.pow(1.6, state.clickLevel - 1));
+            if (type === 'maxEnergy') return Math.floor(200 * Math.pow(1.8, state.maxEnergyLevel - 1));
+            if (type === 'energyRegen') return Math.floor(500 * Math.pow(2, state.energyRegenLevel - 1));
+            if (type === 'auto') return Math.floor(1000 * Math.pow(2, state.autoLevel));
+        }
 
-        // --- 2. ФУНКЦИИ ОБНОВЛЕНИЯ ИНТЕРФЕЙСА ---
-        function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        // --- 3. ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ---
+        const els = {
+            score: document.getElementById('balance'),
+            perSec: document.getElementById('per-second'),
+            perClick: document.getElementById('per-click'),
+            energyBar: document.getElementById('energy-bar'),
+            energyText: document.getElementById('energy-text'),
+            maxEnergyText: document.getElementById('max-energy'),
+            
+            lvlClick: document.getElementById('lvl-click'),
+            priceClick: document.getElementById('price-click'),
+            btnClick: document.getElementById('btn-click'),
+            
+            lvlMaxEnergy: document.getElementById('lvl-max-energy'),
+            priceMaxEnergy: document.getElementById('price-max-energy'),
+            btnMaxEnergy: document.getElementById('btn-max-energy'),
+            
+            lvlEnergySpeed: document.getElementById('lvl-energy-speed'),
+            priceEnergySpeed: document.getElementById('price-energy-speed'),
+            btnEnergySpeed: document.getElementById('btn-energy-speed'),
+            
+            lvlAuto: document.getElementById('lvl-auto'),
+            priceAuto: document.getElementById('price-auto'),
+            btnAuto: document.getElementById('btn-auto'),
+            
+            coinContainer: document.getElementById('coin-container'),
+            gameArea: document.getElementById('game-screen')
+        };
+
+        function formatNum(num) {
+            if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
             return Math.floor(num);
         }
 
         function updateUI() {
-            balanceEl.innerText = formatNumber(score);
-            perSecondEl.innerText = `+${formatNumber(autoPower)} в секунду`;
+            els.score.innerText = formatNum(state.score);
+            els.perSec.innerText = "+" + formatNum(state.autoPower);
+            els.perClick.innerText = "+" + state.clickPower;
             
-            // Обновление уровня монеты
-            if (score >= 100000) {
-                coinEl.className = 'coin diamond';
-            } else if (score >= 10000) {
-                coinEl.className = 'coin gold';
-            } else if (score >= 1000) {
-                coinEl.className = 'coin silver';
-            } else {
-                coinEl.className = 'coin bronze';
-            }
+            // Энергия
+            let energyPercent = (state.energy / state.maxEnergy) * 100;
+            els.energyBar.style.width = Math.min(100, Math.max(0, energyPercent)) + '%';
+            els.energyText.innerText = Math.floor(state.energy);
+            els.maxEnergyText.innerText = state.maxEnergy;
 
-            // Обновление кнопки клика
-            multiplierDesc.innerText = `+${clickPower} за тап (Ур. ${clickLevel})`;
-            btnUpgradeClick.innerText = formatNumber(clickUpgradeCost);
-            btnUpgradeClick.disabled = score < clickUpgradeCost;
+            // Кнопка Клик
+            els.lvlClick.innerText = state.clickLevel;
+            els.priceClick.innerText = formatNum(getCost('click'));
+            els.btnClick.disabled = state.score < getCost('click');
 
-            // Обновление кнопки автокликера
-            autoDesc.innerText = `+${autoPower} монет/сек`;
-            if (autoPower === 0) {
-                btnUpgradeAuto.innerText = formatNumber(autoUpgradeCost);
-            } else {
-                btnUpgradeAuto.innerText = formatNumber(autoUpgradeCost);
-            }
-            btnUpgradeAuto.disabled = score < autoUpgradeCost;
+            // Кнопка Энергия Макс
+            els.lvlMaxEnergy.innerText = state.maxEnergyLevel;
+            els.priceMaxEnergy.innerText = formatNum(getCost('maxEnergy'));
+            els.btnMaxEnergy.disabled = state.score < getCost('maxEnergy');
 
-            // Сохранение прогресса
-            localStorage.setItem('score', score);
-            localStorage.setItem('clickPower', clickPower);
-            localStorage.setItem('autoPower', autoPower);
-            localStorage.setItem('clickLevel', clickLevel);
+            // Кнопка Скорость Энергии
+            els.lvlEnergySpeed.innerText = state.energyRegenLevel;
+            els.priceEnergySpeed.innerText = formatNum(getCost('energyRegen'));
+            els.btnEnergySpeed.disabled = state.score < getCost('energyRegen');
+
+            // Кнопка Автокликер
+            els.lvlAuto.innerText = state.autoLevel + 1;
+            els.priceAuto.innerText = formatNum(getCost('auto'));
+            els.btnAuto.disabled = state.score < getCost('auto');
         }
 
-        // --- 3. ЛОГИКА КЛИКА ---
-        document.getElementById('coin-container').addEventListener('pointerdown', (e) => {
-            score += clickPower;
+        // --- 4. ЛОГИКА ТАПА ---
+        els.coinContainer.addEventListener('pointerdown', (e) => {
+            if (state.energy < state.clickPower) {
+                showToast("Мало энергии!");
+                return;
+            }
+
+            state.score += state.clickPower;
+            state.energy -= state.clickPower;
+            save();
             updateUI();
+
+            // Анимация монеты
+            els.coinContainer.style.transform = 'scale(0.9)';
+            setTimeout(() => els.coinContainer.style.transform = 'scale(1)', 50);
 
             // Всплывающий текст
             const text = document.createElement('div');
             text.classList.add('floating-text');
-            text.innerText = `+${clickPower}`;
+            text.innerText = `+${state.clickPower}`;
+            // Позиционируем там, где был клик
             text.style.left = (e.clientX) + 'px';
             text.style.top = (e.clientY) + 'px';
             document.body.appendChild(text);
             setTimeout(() => text.remove(), 800);
 
-            // Вибрация
-            if (navigator.vibrate) navigator.vibrate(20);
-            
-            // Анимация баланса
-            balanceEl.style.transform = 'scale(1.1)';
-            setTimeout(() => balanceEl.style.transform = 'scale(1)', 100);
+            if (navigator.vibrate) navigator.vibrate(10);
         });
 
-        // --- 4. ЛОГИКА МАГАЗИНА ---
-        btnUpgradeClick.addEventListener('click', () => {
-            if (score >= clickUpgradeCost) {
-                score -= clickUpgradeCost;
-                clickLevel++;
-                clickPower = clickLevel; // +1, +2, +3...
-                clickUpgradeCost = Math.floor(100 * Math.pow(1.5, clickLevel - 1));
-                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
-                updateUI();
+        // --- 5. МАГАЗИН ---
+        els.btnClick.addEventListener('click', () => {
+            let cost = getCost('click');
+            if (state.score >= cost) {
+                state.score -= cost;
+                state.clickLevel++;
+                state.clickPower = state.clickLevel; // +1, +2, +3...
+                save(); updateUI();
+                if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
             }
         });
 
-        btnUpgradeAuto.addEventListener('click', () => {
-            if (score >= autoUpgradeCost) {
-                score -= autoUpgradeCost;
-                autoPower++;
-                autoUpgradeCost = Math.floor(50 * Math.pow(2, autoPower));
-                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
-                updateUI();
+        els.btnMaxEnergy.addEventListener('click', () => {
+            let cost = getCost('maxEnergy');
+            if (state.score >= cost) {
+                state.score -= cost;
+                state.maxEnergyLevel++;
+                state.maxEnergy += 500; // Каждый уровень добавляет +500
+                save(); updateUI();
+                if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
             }
         });
 
-        // --- 5. АВТОКЛИКЕР (Каждую секунду) ---
+        els.btnEnergySpeed.addEventListener('click', () => {
+            let cost = getCost('energyRegen');
+            if (state.score >= cost) {
+                state.score -= cost;
+                state.energyRegenLevel++;
+                state.energyRegen++; // +1 энергии в секунду
+                save(); updateUI();
+                if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
+            }
+        });
+
+        els.btnAuto.addEventListener('click', () => {
+            let cost = getCost('auto');
+            if (state.score >= cost) {
+                state.score -= cost;
+                state.autoLevel++;
+                state.autoPower += 5; // +5 монет в секунду
+                save(); updateUI();
+                if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
+            }
+        });
+
+        // --- 6. ТАЙМЕРЫ (Пассивный доход и Энергия) ---
         setInterval(() => {
-            if (autoPower > 0) {
-                score += autoPower;
-                updateUI();
+            // Восстановление энергии
+            if (state.energy < state.maxEnergy) {
+                state.energy += state.energyRegen;
+                if (state.energy > state.maxEnergy) state.energy = state.maxEnergy;
+                els.energyBar.style.width = (state.energy / state.maxEnergy) * 100 + '%';
+                els.energyText.innerText = Math.floor(state.energy);
             }
+
+            // Пассивный доход
+            if (state.autoPower > 0) {
+                state.score += state.autoPower;
+                els.score.innerText = formatNum(state.score);
+                // Проверка кнопок магазина
+                document.querySelectorAll('.btn-buy').forEach(btn => {
+                    if(btn.id) {
+                        let type = btn.id.replace('btn-', '').replace('-', '');
+                        // костыль для btn-max-energy -> maxEnergy
+                        if(btn.id === 'btn-max-energy') type = 'maxEnergy';
+                        if(btn.id === 'btn-energy-speed') type = 'energyRegen';
+                        btn.disabled = state.score < getCost(type);
+                    }
+                });
+            }
+            save(); // Автосохранение каждую секунду
         }, 1000);
 
-        // Инициализация интерфейса при запуске
+        // --- 7. НАВИГАЦИЯ ---
+        const navGame = document.getElementById('nav-game');
+        const navShop = document.getElementById('nav-shop');
+        const screenGame = document.getElementById('game-screen');
+        const screenShop = document.getElementById('shop-screen');
+
+        navGame.addEventListener('click', () => {
+            navGame.classList.add('active');
+            navShop.classList.remove('active');
+            screenGame.classList.remove('hidden');
+            screenShop.classList.add('hidden');
+        });
+
+        navShop.addEventListener('click', () => {
+            navShop.classList.add('active');
+            navGame.classList.remove('active');
+            screenShop.classList.remove('hidden');
+            screenGame.classList.add('hidden');
+            updateUI(); // Обновить цены при входе
+        });
+
+        // --- 8. УВЕДОМЛЕНИЯ ---
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Инициализация при запуске
         updateUI();
-        
-        // Интеграция с Telegram (чтобы приложение открывалось на весь экран)
         if (window.Telegram && window.Telegram.WebApp) {
             window.Telegram.WebApp.ready();
             window.Telegram.WebApp.expand();
